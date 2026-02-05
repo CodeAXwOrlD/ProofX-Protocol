@@ -132,7 +132,8 @@ contract ProofXVerifier is AccessControl, Pausable, ReentrancyGuard {
         // 4. ZK Cryptographic Check
         verified = zkVerifier.verifyProof(_pA, _pB, _pC, _pubSignals);
         
-        if (!verified) revert InvalidProof();
+        // REMOVED REVERT: Use soft failure to allow tracking compliance failures
+        // if (!verified) revert InvalidProof();
 
         // 5. State Update
         usedProofHashes[proofHash] = true;
@@ -141,17 +142,20 @@ contract ProofXVerifier is AccessControl, Pausable, ReentrancyGuard {
             proofHash: proofHash,
             timestamp: uint64(block.timestamp),
             threshold: uint64(_pubSignals[0]),
-            verified: true
+            verified: verified // Store actual result
         });
 
-        unchecked { ++totalVerifications; }
+        // Only increment total successful verifications
+        if (verified) {
+            unchecked { ++totalVerifications; }
+        }
 
         emit ProofVerified(
             signer,
             msg.sender,
             proofHash,
             _pubSignals[0],
-            true,
+            verified, // Emit actual result (true/false)
             block.timestamp
         );
     }

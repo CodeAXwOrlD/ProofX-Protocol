@@ -10,6 +10,7 @@ const navItems = [
     { href: "/how-it-works", label: "How It Works" },
     { href: "/architecture", label: "Architecture" },
     { href: "/prototype", label: "Prototype" },
+    { href: "/live", label: "Live Dashboard" },
     { href: "/impact", label: "Impact" },
 ];
 
@@ -39,8 +40,8 @@ export function Navigation() {
                                 key={item.href}
                                 href={item.href}
                                 className={`relative px-4 py-2 text-sm font-medium transition-colors duration-200 ${isActive
-                                        ? "text-[var(--text-primary)]"
-                                        : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                                    ? "text-[var(--text-primary)]"
+                                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                                     }`}
                             >
                                 {item.label}

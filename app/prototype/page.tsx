@@ -834,31 +834,89 @@ export default function PrototypePage() {
                                             </div>
 
                                             {/* Compliance Result */}
-                                            <div className={`mt-4 p-4 rounded-xl border ${verificationData.isCompliant
+                                            <div className={`mt-6 rounded-xl overflow-hidden border ${verificationData.isCompliant
                                                 ? "bg-emerald-500/10 border-emerald-500/30"
-                                                : "bg-red-500/10 border-red-500/30"
+                                                : "bg-red-500/5 border-red-500/30"
                                                 }`}>
-                                                <div className="flex items-center justify-between">
-                                                    <div className="flex items-center gap-3">
+                                                {/* Header */}
+                                                <div className={`px-4 py-3 border-b flex items-center justify-between ${verificationData.isCompliant
+                                                    ? "bg-emerald-500/10 border-emerald-500/20"
+                                                    : "bg-red-500/10 border-red-500/20"
+                                                    }`}>
+                                                    <div className="flex items-center gap-2">
                                                         {verificationData.isCompliant
-                                                            ? <CheckCircle className="w-6 h-6 text-emerald-400" />
-                                                            : <XCircle className="w-6 h-6 text-red-400" />
+                                                            ? <Shield className="w-5 h-5 text-emerald-400" />
+                                                            : <ShieldAlert className="w-5 h-5 text-red-400" />
                                                         }
-                                                        <div>
-                                                            <p className={`font-bold ${verificationData.isCompliant ? "text-emerald-400" : "text-red-400"}`}>
-                                                                {verificationData.isCompliant ? "COMPLIANT" : "NON-COMPLIANT"}
-                                                            </p>
-                                                            <p className="text-xs text-gray-400">
-                                                                {selectedType.name} check {verificationData.isCompliant ? "passed" : "failed"}
-                                                            </p>
+                                                        <span className={`font-bold tracking-wide text-sm ${verificationData.isCompliant ? "text-emerald-400" : "text-red-400"
+                                                            }`}>
+                                                            {verificationData.isCompliant ? "COMPLIANCE VERIFIED" : "COMPLIANCE REJECTED"}
+                                                        </span>
+                                                    </div>
+                                                    {!verificationData.isCompliant && (
+                                                        <span className="px-2 py-0.5 text-[10px] font-bold bg-red-500/20 text-red-400 rounded border border-red-500/30 uppercase">
+                                                            Critical Violation
+                                                        </span>
+                                                    )}
+                                                </div>
+
+                                                {/* Body */}
+                                                <div className="p-4">
+                                                    {!verificationData.isCompliant && selectedType.id === 'capital_adequacy' ? (
+                                                        <div className="space-y-4">
+                                                            <div>
+                                                                <h4 className="text-red-400 font-medium mb-1 flex items-center gap-2">
+                                                                    <Building2 className="w-4 h-4" />
+                                                                    Basel III Capital Violation
+                                                                </h4>
+                                                                <p className="text-xs text-red-400/80 leading-relaxed">
+                                                                    The entity's reported capital reserves fall below the mandatory regulatory threshold.
+                                                                    This constitutes a Level 1 compliance failure.
+                                                                </p>
+                                                            </div>
+
+                                                            <div className="grid grid-cols-3 gap-2 p-3 bg-red-500/5 rounded-lg border border-red-500/10">
+                                                                <div>
+                                                                    <p className="text-[10px] text-red-400/60 uppercase">Required</p>
+                                                                    <p className="text-sm font-mono text-red-300">
+                                                                        ${(verificationData.threshold / 1000000).toFixed(2)}M
+                                                                    </p>
+                                                                </div>
+                                                                <div>
+                                                                    <p className="text-[10px] text-red-400/60 uppercase">Actual</p>
+                                                                    <p className="text-sm font-mono text-red-400 font-bold">
+                                                                        ${(verificationData.primaryValue / 1000000).toFixed(2)}M
+                                                                    </p>
+                                                                </div>
+                                                                <div>
+                                                                    <p className="text-[10px] text-red-400/60 uppercase">Deficit</p>
+                                                                    <p className="text-sm font-mono text-red-500 font-bold">
+                                                                        -${((verificationData.threshold - verificationData.primaryValue) / 1000000).toFixed(2)}M
+                                                                    </p>
+                                                                </div>
+                                                            </div>
                                                         </div>
-                                                    </div>
-                                                    <div className="text-right">
-                                                        <p className="text-xs text-gray-500">Value / Threshold</p>
-                                                        <p className="font-mono text-sm">
-                                                            {verificationData.primaryValue.toLocaleString()} / {verificationData.threshold.toLocaleString()}
-                                                        </p>
-                                                    </div>
+                                                    ) : (
+                                                        <div className="flex items-center justify-between">
+                                                            <div>
+                                                                <p className={`text-sm font-medium ${verificationData.isCompliant ? "text-emerald-300" : "text-red-300"}`}>
+                                                                    {verificationData.isCompliant
+                                                                        ? "All regulatory requirements met."
+                                                                        : "Verification criteria not met."}
+                                                                </p>
+                                                                <p className="text-xs text-gray-500 mt-0.5">
+                                                                    {selectedType.name} — {new Date().toLocaleDateString()}
+                                                                </p>
+                                                            </div>
+                                                            <div className="text-right">
+                                                                <p className="text-xs text-gray-500 mb-0.5">Result</p>
+                                                                <p className={`font-mono text-lg font-bold ${verificationData.isCompliant ? "text-emerald-400" : "text-red-400"
+                                                                    }`}>
+                                                                    {verificationData.isCompliant ? "PASSED" : "FAILED"}
+                                                                </p>
+                                                            </div>
+                                                        </div>
+                                                    )}
                                                 </div>
                                             </div>
                                         </div>
@@ -868,42 +926,36 @@ export default function PrototypePage() {
                                             <motion.button
                                                 onClick={handleGenerateProof}
                                                 disabled={isLoading || !verificationData}
-                                                whileHover={{ scale: 1.01 }}
-                                                whileTap={{ scale: 0.99 }}
-                                                className={`
-                                                    w-full p-4 rounded-xl font-semibold text-white transition-all relative overflow-hidden
-                                                    bg-gradient-to-r ${selectedType.gradient}
-                                                    ${isLoading ? "opacity-80" : "hover:opacity-90"}
-                                                    disabled:opacity-50 disabled:cursor-not-allowed
-                                                `}
+                                                whileHover={{ scale: 1.02 }}
+                                                whileTap={{ scale: 0.98 }}
+                                                className={`w-full py-4 rounded-xl font-semibold flex items-center justify-center gap-2 transition-all ${verificationData.isCompliant
+                                                    ? "bg-[var(--accent)] text-white shadow-[0_4px_20px_rgba(16,185,129,0.3)] hover:shadow-[0_4px_25px_rgba(16,185,129,0.4)]"
+                                                    : "bg-red-500 text-white shadow-[0_4px_20px_rgba(239,68,68,0.3)] hover:shadow-[0_4px_25px_rgba(239,68,68,0.4)]"
+                                                    }`}
                                             >
-                                                {isLoading && (
-                                                    <motion.div
-                                                        className="absolute inset-0 bg-white/20"
-                                                        initial={{ x: "-100%" }}
-                                                        animate={{ x: `${proofProgress - 100}%` }}
-                                                        transition={{ duration: 0.3 }}
-                                                    />
+                                                {isLoading ? (
+                                                    <>
+                                                        <Loader2 className="w-5 h-5 animate-spin" />
+                                                        {status === "generating" && "Generating ZK Proof..."}
+                                                        {status === "authorizing" && "Authorizing Selection..."}
+                                                        {status === "signing" && "Submitting to Blockchain..."}
+                                                        {status === "confirming" && "Waiting for Confirmation..."}
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        {verificationData.isCompliant ? (
+                                                            <>
+                                                                <Zap className="w-5 h-5" />
+                                                                Generate ZK Proof
+                                                            </>
+                                                        ) : (
+                                                            <>
+                                                                <ShieldAlert className="w-5 h-5" />
+                                                                Submit Compliance Failure
+                                                            </>
+                                                        )}
+                                                    </>
                                                 )}
-                                                <span className="relative flex items-center justify-center gap-2">
-                                                    {isLoading ? (
-                                                        <>
-                                                            <Loader2 className="w-5 h-5 animate-spin" />
-                                                            <span>
-                                                                {status === "connecting" && "Connecting..."}
-                                                                {status === "generating" && "Generating ZK Proof..."}
-                                                                {status === "authorizing" && "Authorizing..."}
-                                                                {status === "signing" && "Sign in MetaMask..."}
-                                                                {status === "confirming" && "Confirming on-chain..."}
-                                                            </span>
-                                                        </>
-                                                    ) : (
-                                                        <>
-                                                            <Zap className="w-5 h-5" />
-                                                            Generate ZK Proof & Submit On-Chain
-                                                        </>
-                                                    )}
-                                                </span>
                                             </motion.button>
                                         )}
 

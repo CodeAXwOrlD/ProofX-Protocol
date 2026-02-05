@@ -32,7 +32,7 @@ export const SUPPORTED_NETWORKS = {
         chainId: 11155111,
         chainIdHex: "0xaa36a7",
         name: "Sepolia",
-        rpcUrl: "https://sepolia.infura.io/v3/",
+        rpcUrl: process.env.NEXT_PUBLIC_SEPOLIA_RPC_URL || "https://rpc.sepolia.org",
         blockExplorer: "https://sepolia.etherscan.io",
         currency: { name: "Sepolia ETH", symbol: "ETH", decimals: 18 }
     },

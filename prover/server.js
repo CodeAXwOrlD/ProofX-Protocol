@@ -117,26 +117,53 @@ async function generateRealProof(privateInputs, publicInputs) {
         throw new Error('UNDERFLOW: Assets must be >= Liabilities');
     }
 
-    // Pre-check: capital > threshold (compliance check)
+    // Pre-check: capital >= threshold (compliance check)
     const capital = assets - liabilities;
-    if (capital <= threshold) {
-        throw new Error(`NON_COMPLIANT: Capital (${capital}) must be > Threshold (${threshold})`);
-    }
-
+    const isCompliant = capital >= threshold;
+    
     console.log('📊 Proof inputs validated:');
     console.log('   Assets:      ', assets.toString());
     console.log('   Liabilities: ', liabilities.toString());
     console.log('   Capital:     ', capital.toString());
     console.log('   Threshold:   ', threshold.toString());
-    console.log('   Compliant:   ', capital > threshold);
+    console.log('   Compliant:   ', isCompliant);
+
+    if (!isCompliant) {
+        console.log("⚠️  NON_COMPLIANT: Generating invalid proof for on-chain submission...");
+        // Generate INVALID proof (dummy values) to trigger failed verification on-chain
+        const dummyProof = {
+            a: ["0", "0"],
+            b: [["0", "0"], ["0", "0"]],
+            c: ["0", "0"]
+        };
+        
+        // CRITICAL: Calculate valid commitment so signature verification passes!
+        // The contract computes hash(proof, input) and checks if signature matches.
+        const commitment = ethers.keccak256(
+            ethers.AbiCoder.defaultAbiCoder().encode(
+                ['uint256[2]', 'uint256[2][2]', 'uint256[2]', 'uint256'],
+                [dummyProof.a, dummyProof.b, dummyProof.c, threshold.toString()]
+            )
+        );
+
+        return {
+            proof: { pi_a: ["0", "0"], pi_b: [["0", "0"], ["0", "0"]], pi_c: ["0", "0"] },
+            publicSignals: [threshold.toString()],
+            formattedProof: dummyProof,
+            commitment: commitment,
+            proofTime: 0
+        };
+    }
 
     // ─────────────────────────────────────────────────────────────────────────
     // STEP 2: Prepare circuit inputs
     // ─────────────────────────────────────────────────────────────────────────
+    // FIX: Circuit enforces (assets - liabilities) > threshold.
+    // To support (assets - liabilities) >= threshold, we pass (threshold - 1).
     const circuitInputs = {
         assets: privateInputs.assets,
         liabilities: privateInputs.liabilities,
-        threshold: publicInputs.threshold
+        threshold: (threshold - 1n).toString()
     };
 
     // ─────────────────────────────────────────────────────────────────────────
