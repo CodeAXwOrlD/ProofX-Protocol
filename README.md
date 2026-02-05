@@ -142,5 +142,3 @@ npm run dev
 
 ---
 
-*Built for ETHGlobal*
-# ProofX-Protocol
